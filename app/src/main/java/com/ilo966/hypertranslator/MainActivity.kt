@@ -1,6 +1,9 @@
 package com.ilo966.hypertranslator
 
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
@@ -26,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -66,6 +70,7 @@ private fun HypertranslatorApp() {
     val history = remember { mutableStateListOf<Pair<String, String>>() }
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
 
     val bg = if (darkMode) Color(0xFF101318) else Color(0xFFF7F8FC)
     val surface = if (darkMode) Color(0xFF1B2028) else Color.White
@@ -89,6 +94,13 @@ private fun HypertranslatorApp() {
                     }
                 },
                 actions = {
+                    TextButton(onClick = {
+                        if (Settings.canDrawOverlays(context)) {
+                            context.startService(Intent(context, FloatingTranslateService::class.java))
+                        } else {
+                            context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")))
+                        }
+                    }) { Text("Float") }
                     IconButton(onClick = { showHistory = !showHistory }) { Icon(Icons.Default.History, "History", tint = textColor) }
                     TextButton(onClick = { darkMode = !darkMode }) { Text(if (darkMode) "Light" else "Dark") }
                 },
